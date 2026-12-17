@@ -13,7 +13,7 @@
     "test": "vitest run src",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "test:e2e": "playwright test tests/audits.spec.ts",
+    "test:e2e": "playwright test tests/audits.spec.ts tests/auth.spec.ts",
     "test:visual": "VISUAL=1 playwright test tests/visual.spec.ts"
   },
   "dependencies": {

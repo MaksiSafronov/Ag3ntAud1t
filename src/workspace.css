@@ -342,3 +342,39 @@ h3 { font-size: 1.08rem; }
 
 .report-summary .form-actions { flex-wrap: wrap; }
 .report-summary [role="status"]:empty { display: none; }
+
+.auth-page {
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  padding: 20px;
+  background: radial-gradient(ellipse at 50% 30%, #122a1b, transparent 65%);
+}
+.auth-form {
+  width: min(100%, 430px);
+  min-width: 0;
+  display: grid;
+  gap: 18px;
+  padding: clamp(20px, 5vw, 36px);
+  box-shadow: 0 16px 70px #0004;
+}
+.auth-form .brand-terminal { justify-self: start; }
+.auth-form h1 { font-size: clamp(29px, 6vw, 40px); }
+.password-field { position: relative; }
+.password-field input { padding-right: 47px; }
+.password-field button, .auth-switch {
+  color: var(--green);
+  background: transparent;
+  border: none;
+  padding: 6px;
+}
+.password-field button { position: absolute; inset: 0 0 0 auto; width: 44px; display: grid; place-items: center; }
+.auth-switch { font-size: 15px; }
+.auth-switch:hover { text-decoration: underline; }
+.account { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.account span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.account .button { min-height: 36px; padding: 6px 12px; }
+@media (max-width: 540px) {
+  .topbar:has(.account) > span { display: none; }
+  .account { width: 100%; justify-content: space-between; }
+}

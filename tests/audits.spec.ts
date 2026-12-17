@@ -2,6 +2,11 @@ import { test, expect } from '@playwright/test'
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/new')
+  await page.getByText('Зарегистрироваться').click()
+  await page.getByLabel('Электронная почта').fill('tester' + Date.now() + '@example.org')
+  await page.getByLabel('Пароль', { exact: true }).fill('test-only-password')
+  await page.getByLabel('Повторите пароль').fill('test-only-password')
+  await page.getByText('Создать аккаунт').click()
   await page.getByLabel('Имя агента').fill('Помощник')
   await page.getByLabel('Описание агента').fill('Помогает учиться')
   await page.getByLabel('Сценарий проверки').selectOption('privacy')

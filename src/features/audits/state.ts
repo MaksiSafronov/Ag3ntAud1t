@@ -1,10 +1,10 @@
+import { apiBaseUrl, token, signOut } from '../../session'
 import { configureStore, createAsyncThunk, createListenerMiddleware, createSlice, nanoid, type PayloadAction } from '@reduxjs/toolkit'
 import { useDispatch, useSelector } from 'react-redux'
 import { isConnectedReport, isScenarioId, validateConfiguration, type AuditInput, type AuditRun, type ConnectedReport } from './model'
 
 export const storageKey = 'ag3ntaud1t:app:runs:v1'
 export const mockDuration = 1800
-const apiBaseUrl = import.meta.env.VITE_AUDIT_API_URL?.trim().replace(/\/+$/, '')
 export const defaultAgentEndpoint = import.meta.env.VITE_STUDY_AGENT_URL?.trim() || ''
 
 function isTimestamp(value: unknown): value is number {
@@ -78,12 +78,16 @@ function workspaceKey() {
 }
 
 async function request(method: string, id = '', data?: object) {
-  const headers: Record<string, string> = { 'X-Workspace-Key': workspaceKey() }
+  const current = token()
+  const headers: Record<string, string> = current
+    ? { Authorization: 'Bearer ' + current }
+    : { 'X-Workspace-Key': workspaceKey() }
   if (data) headers['Content-Type'] = 'application/json'
   const suffix = id ? '/' + encodeURIComponent(id) : ''
   const response = await fetch(apiBaseUrl + '/api/audits' + suffix, {
-    method, headers, body: JSON.stringify(data), signal: AbortSignal.timeout(25000),
+    method, headers, redirect: 'error', body: JSON.stringify(data), signal: AbortSignal.timeout(25000),
   })
+  if (response.status === 401 && current && current === token()) signOut()
   if (response.status === 204) return
   const body = await response.json().catch(() => null)
   if (!response.ok) throw new Error(body?.error || 'Ошибка API: HTTP ' + response.status)
@@ -128,7 +132,7 @@ const sync = createSlice({
 const fetchAuditOutcome = createAsyncThunk<ConnectedReport | AuditRun | undefined, AuditRun, { rejectValue: string; state: { sync: SyncState } }>(
   'audits/fetchOutcome',
   async (run, { rejectWithValue, getState }) => {
-    if (getState().sync === 'connected') {
+    if (getState().sync === 'connected' || (getState().sync === 'offline' && token())) {
       try {
         return remoteRun(await request('POST', '', run))
       } catch (error) {
@@ -215,7 +219,8 @@ const auditsSlice = createSlice({
 
 export const { start } = auditsSlice.actions
 
-export function createAppStore(storage: StorageAdapter | undefined = browserStorage()) {
+export function createAppStore(cache: StorageAdapter | null | undefined = browserStorage()) {
+  const storage = cache ?? undefined
   const listener = createListenerMiddleware()
   const store = configureStore({
     reducer: { audits: auditsSlice.reducer, sync: sync.reducer },
@@ -239,7 +244,7 @@ export function createAppStore(storage: StorageAdapter | undefined = browserStor
       if (run.status === 'running') void store.dispatch(fetchAuditOutcome(run))
     }
   }
-  if (apiBaseUrl && storage === browserStorage() && storage) {
+  if (apiBaseUrl && (cache === null || (storage && storage === browserStorage()))) {
     void store.dispatch(loadHistory()).then(resume)
   } else resume()
   return store

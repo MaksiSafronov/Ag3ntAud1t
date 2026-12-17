@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { useAppSelector } from './features/audits/state'
 import { WaitingPanel } from './components/WaitingPanel'
 import { History, LayoutDashboard, Plus } from 'lucide-react'
@@ -14,7 +14,7 @@ const navigation = [
   { to: '/history', label: 'История', Icon: History },
 ]
 
-function Workspace() {
+function Workspace({ account }: { account?: ReactNode }) {
   const sync = useAppSelector(state => state.sync)
   const { pathname } = useLocation()
   const main = useRef<HTMLElement>(null)
@@ -49,6 +49,7 @@ function Workspace() {
     <div className="workspace-body">
       <div className="topbar">
         <span>Кабинет проверок</span>
+        {account}
       </div>
       <main className="content" id="workspace-main" tabIndex={-1} ref={main}>
         {sync === 'offline' && <p role="status">Серверная история недоступна. Показываем записи этого браузера.{' '}
@@ -60,9 +61,9 @@ function Workspace() {
   </div>
 }
 
-export function App() {
+export function App({ account }: { account?: ReactNode }) {
   return <Routes>
-    <Route element={<Workspace />}>
+    <Route element={<Workspace account={account} />}>
       <Route index element={<OverviewPage />} />
       <Route path="new" element={<NewAuditPage />} />
       <Route path="history" element={<HistoryPage />} />
