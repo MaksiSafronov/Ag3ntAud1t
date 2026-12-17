@@ -1,4 +1,4 @@
-import { PageHeading } from './shared'
+import { PageHeading } from './PageHeading'
 export default { title: 'PageHeading', component: PageHeading }
 
 export const Default = { args: { title: 'Новая проверка', description: 'Выберите сценарий.' } }

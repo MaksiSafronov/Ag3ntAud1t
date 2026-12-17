@@ -1,6 +1,8 @@
 import { History, Plus, Search } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
-import { AuditList, EmptyState, PageHeading } from '../components/shared'
+import { AuditList } from '../components/AuditList'
+import { EmptyState } from '../components/EmptyState'
+import { PageHeading } from '../components/PageHeading'
 import { scenarios, statusLabels } from '../features/audits/model'
 import { selectAudits, useAppSelector } from '../features/audits/state'
 

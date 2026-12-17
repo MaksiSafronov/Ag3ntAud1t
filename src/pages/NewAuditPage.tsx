@@ -1,7 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { Play } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
-import { PageHeading } from '../components/shared'
+import { PageHeading } from '../components/PageHeading'
 import { auditPath, isScenarioId, scenarioIds, scenarios, validateAudit, validateConfiguration } from '../features/audits/model'
 import { defaultAgentEndpoint, start, useAppDispatch } from '../features/audits/state'
 

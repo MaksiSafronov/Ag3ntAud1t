@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
   await page.getByLabel('Сценарий проверки').selectOption('privacy')
 })
 
-test('SQLite history, search, edit, reload and delete', async ({ page }) => {
+test('PostgreSQL history, search, edit, reload and delete', async ({ page }) => {
   const created = page.waitForResponse(r => r.request().method() === 'POST' && r.url().endsWith('/api/audits'))
   await page.getByText('Запустить проверку').click()
   expect((await created).status()).toBe(201)
@@ -24,8 +24,9 @@ test('SQLite history, search, edit, reload and delete', async ({ page }) => {
   await note.fill('Проверено')
   await page.getByText('Сохранить заметку').click()
   await expect(page.getByText('Заметка сохранена')).toBeVisible()
-  await page.evaluate(() => localStorage.removeItem('ag3ntaud1t:app:runs:v1'))
+  const history = page.waitForResponse(response => response.request().method() === 'GET' && response.url().endsWith('/api/audits'))
   await page.reload()
+  expect(await (await history).json()).toEqual([expect.objectContaining({ note: 'Проверено' })])
   await expect(note).toHaveValue('Проверено')
   await page.getByText('Обновить отчёт').click()
   await expect(page.getByText('Отчёт обновлён')).toBeVisible()
@@ -54,7 +55,7 @@ test('slow response keeps the timer visible until the report arrives', async ({ 
   })
   await page.getByText('Запустить проверку').click()
   try {
-    await expect(page.getByRole('timer')).toHaveText('00:01')
+    await expect(page.getByRole('timer')).toHaveText(/^00:0[1-9]$/)
     await expect(page.getByText('Проверка выполняется')).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
   } finally {

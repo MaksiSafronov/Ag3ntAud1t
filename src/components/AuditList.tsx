@@ -1,27 +1,7 @@
-import type { ReactNode } from 'react'
-import { Activity, ArrowUpRight, ClipboardList } from 'lucide-react'
+import { Activity, ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router'
-import { auditPath, formatAuditDate, scenarios, statusLabels, type AuditRun, type AuditStatus } from '../features/audits/model'
-
-export function PageHeading({ title, description, action }: { title: string; description: string; action?: ReactNode }) {
-  return <header className="page-heading">
-    <div><h1>{title}</h1><p>{description}</p></div>
-    {action}
-  </header>
-}
-
-export function StatusBadge({ status }: { status: AuditStatus }) {
-  return <span className={`status-badge status-${status}`}><span aria-hidden="true" />{statusLabels[status]}</span>
-}
-
-export function EmptyState({ title, description, action }: { title: string; description: string; action?: ReactNode }) {
-  return <div className="panel empty-state">
-    <ClipboardList size={28} aria-hidden="true" />
-    <h2>{title}</h2>
-    <p>{description}</p>
-    {action}
-  </div>
-}
+import { auditPath, formatAuditDate, scenarios, statusLabels, type AuditRun } from '../features/audits/model'
+import { StatusBadge } from './StatusBadge'
 
 export function AuditList({ runs }: { runs: AuditRun[] }) {
   return <ul className="panel audit-list" aria-label="Список прогонов">

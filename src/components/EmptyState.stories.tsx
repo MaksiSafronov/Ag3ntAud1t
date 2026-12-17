@@ -1,4 +1,4 @@
-import { EmptyState } from './shared'
+import { EmptyState } from './EmptyState'
 export default { title: 'EmptyState', component: EmptyState }
 
 export const Initial = { args: { title: 'История пока пуста', description: 'Запустите первую проверку.' } }

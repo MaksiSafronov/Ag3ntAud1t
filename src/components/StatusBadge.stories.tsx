@@ -1,4 +1,4 @@
-import { StatusBadge } from './shared'
+import { StatusBadge } from './StatusBadge'
 export default { title: 'StatusBadge', component: StatusBadge }
 
 export const Running = { args: { status: 'running' } }

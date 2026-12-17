@@ -1,4 +1,4 @@
-import { AuditList } from './shared'
+import { AuditList } from './AuditList'
 import type { AuditRun } from '../features/audits/model'
 export default { title: 'AuditList', component: AuditList }
 

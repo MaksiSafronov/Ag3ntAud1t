@@ -1,6 +1,8 @@
 import { ArrowRight, ClipboardCheck, Plus, ShieldCheck } from 'lucide-react'
 import { Link } from 'react-router'
-import { AuditList, EmptyState, PageHeading } from '../components/shared'
+import { AuditList } from '../components/AuditList'
+import { EmptyState } from '../components/EmptyState'
+import { PageHeading } from '../components/PageHeading'
 import { auditPath, auditResult, scenarios } from '../features/audits/model'
 import { selectAudits, useAppSelector } from '../features/audits/state'
 
