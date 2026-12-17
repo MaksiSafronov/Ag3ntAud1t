@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { AlertCircle, ArrowLeft, CheckCircle2, RefreshCw } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { EmptyState, PageHeading, StatusBadge } from '../components/shared'
+import { WaitingPanel } from '../components/WaitingPanel'
 import { auditPath, auditResult, formatAuditDate, scenarios, type AuditRun } from '../features/audits/model'
 import { refreshRun, removeRun, updateNote, selectAuditById, start, useAppDispatch, useAppSelector } from '../features/audits/state'
 
@@ -24,12 +25,6 @@ function ReportContent({ run }: { run: AuditRun }) {
     dispatch(action)
     navigate(auditPath(action.payload.id), { replace: true })
   }
-
-  if (run.status === 'running') return <div role="status" className="panel report-state">
-    <span className="spinner" aria-hidden="true" />
-    <h2>Проверка выполняется</h2>
-    <p>Отчёт появится на этой странице автоматически.</p>
-  </div>
 
   if (run.status === 'failed') return <div className="panel report-state error-state">
     <div role="alert">
@@ -138,6 +133,7 @@ export function ReportPage() {
     <PageHeading title={`Прогон · ${run.agent}`} description={scenarios[run.scenario].title}
       action={<StatusBadge status={run.status} />} />
     <p className="report-meta">Запущен <time dateTime={new Date(run.startedAt).toISOString()}>{formatAuditDate(run.startedAt)}</time></p>
+    {run.status === 'running' && <WaitingPanel key={run.id} startedAt={run.startedAt} />}
     {run.endpoint && <section className="panel report-summary configuration">
       <h2>Настройки проверки</h2>
       <dl>
@@ -147,7 +143,7 @@ export function ReportPage() {
         {run.criterion && <><dt>Критерий успеха</dt><dd>{run.criterion}</dd></>}
       </dl>
     </section>}
-    <div aria-live="polite"><ReportContent run={run} /></div>
+    <div aria-live="polite">{run.status !== 'running' && <ReportContent run={run} />}</div>
     {run.status !== 'running' && <RunActions key={run.id} run={run} />}
   </>
 }

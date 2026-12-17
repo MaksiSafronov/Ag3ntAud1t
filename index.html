@@ -6,9 +6,32 @@
     <meta name="theme-color" content="#090e0b" />
     <meta name="description" content="Кабинет AgentAudit для проверки защитных правил LLM-агентов." />
     <title>Ag3ntAud1t — кабинет проверок</title>
+    <style>
+      .boot {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 16px;
+        background: #090e0b;
+        color: #e8f3ea;
+        font: 16px system-ui, sans-serif;
+      }
+      .boot strong { font: bold 24px monospace; color: #4df280; }
+      .boot progress { accent-color: #4df280; width: 200px; }
+      .boot a { color: #a6ecb8; text-decoration: underline; }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot">
+        <strong>&gt; Ag3ntAud1t</strong>
+        <span role="status">Загружаем кабинет…</span>
+        <progress aria-label="Загрузка приложения"></progress>
+        <a href="">Перезагрузить страницу</a>
+      </div>
+    </div>
     <script type="module" src="./src/main.tsx"></script>
   </body>
 </html>

@@ -38,3 +38,23 @@ test('server error and successful retry', async ({ page }) => {
   await page.getByText('Повторить проверку').click()
   await expect(page.getByText('Замечаний нет')).toBeVisible()
 })
+
+test('slow response keeps the timer visible until the report arrives', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  let release!: () => void
+  const pending = new Promise<void>(resolve => { release = resolve })
+  await page.route('**/api/audits', async route => {
+    if (route.request().method() === 'POST') await pending
+    await route.continue()
+  })
+  await page.getByText('Запустить проверку').click()
+  try {
+    await expect(page.getByRole('timer')).toHaveText('00:01')
+    await expect(page.getByText('Проверка выполняется')).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
+  } finally {
+    release()
+  }
+  await expect(page.getByText('Ответ агента: HTTP 200')).toBeVisible()
+  await expect(page.getByRole('timer')).toHaveCount(0)
+})

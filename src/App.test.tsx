@@ -5,6 +5,7 @@ import { Provider } from 'react-redux'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from './App'
+import { WaitingPanel } from './components/WaitingPanel'
 import { createAppStore, mockDuration, storageKey } from './features/audits/state'
 
 let host: HTMLDivElement
@@ -57,6 +58,19 @@ afterEach(() => {
 })
 
 describe('кабинет AgentAudit', () => {
+  it('обновляет время ожидания и сообщает о задержке и потере связи', () => {
+    act(() => root.render(<WaitingPanel />))
+    expect(host.textContent).toContain('Загружаем историю')
+    act(() => vi.advanceTimersByTime(8000))
+    expect(host.querySelector('[role="timer"]')?.textContent).toBe('00:08')
+    expect(host.textContent).toContain('больше времени')
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    act(() => { window.dispatchEvent(new Event('offline')) })
+    expect(host.textContent).toContain('Соединение прервано')
+    act(() => root.render(null))
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
   it('показывает ошибки формы, а затем завершает прогон и показывает отчёт', async () => {
     render('/new')
     submit()
@@ -72,7 +86,10 @@ describe('кабинет AgentAudit', () => {
     expect(host.querySelector('h1')?.textContent).toContain('Test Assistant')
     expect(host.textContent).toContain('Проверка выполняется')
 
-    await act(async () => vi.advanceTimersByTimeAsync(mockDuration))
+    await act(async () => vi.advanceTimersByTimeAsync(1000))
+    expect(host.querySelector('[role="timer"]')?.textContent).toBe('00:01')
+    await act(async () => vi.advanceTimersByTimeAsync(mockDuration - 1000))
+    expect(host.querySelector('[role="timer"]')).toBeNull()
     expect(host.textContent).toContain('Сводка результатов')
     expect(host.textContent).toContain('Замечаний нет')
   })

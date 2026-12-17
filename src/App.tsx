@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useAppSelector } from './features/audits/state'
+import { WaitingPanel } from './components/WaitingPanel'
 import { History, LayoutDashboard, Plus } from 'lucide-react'
 import { NavLink, Outlet, Route, Routes, useLocation } from 'react-router'
 import { OverviewPage } from './pages/OverviewPage'
@@ -21,7 +22,7 @@ function Workspace() {
   useEffect(() => {
     const title = main.current?.querySelector('h1')?.textContent
     document.title = title ? `${title} · Ag3ntAud1t` : 'Ag3ntAud1t'
-  }, [pathname])
+  }, [pathname, sync])
 
   useEffect(() => {
     if (previousPath.current === pathname) return
@@ -50,8 +51,10 @@ function Workspace() {
         <span>Кабинет проверок</span>
       </div>
       <main className="content" id="workspace-main" tabIndex={-1} ref={main}>
-        {sync === 'offline' && <p role="status">Серверная история недоступна. Показываем записи этого браузера.</p>}
-        {sync === 'loading' ? <p role="status">Загружаем историю…</p> : <Outlet />}
+        {sync === 'offline' && <p role="status">Серверная история недоступна. Показываем записи этого браузера.{' '}
+          <button className="button secondary" onClick={() => window.location.reload()}>Перезагрузить страницу</button>
+        </p>}
+        {sync === 'loading' ? <WaitingPanel /> : <Outlet />}
       </main>
     </div>
   </div>
